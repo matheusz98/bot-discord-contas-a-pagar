@@ -1,0 +1,227 @@
+{
+    "updatedAt": "2025-11-10T20:03:55.774Z",
+    "createdAt": "2025-11-10T18:55:02.083Z",
+    "id": "nZG9eE1vFZsbLHm6",
+    "name": "Bot Discord de Contas a Pagar",
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+        {
+            "parameters": {
+                "operation": "getAll",
+                "tableId": "Contas",
+                "returnAll": true
+            },
+            "type": "n8n-nodes-base.supabase",
+            "typeVersion": 1,
+            "position": [
+                208,
+                16
+            ],
+            "id": "6e81a88c-ee5c-427a-96d9-3771b634f5ac",
+            "name": "Obter todas contas",
+            "credentials": {
+                "supabaseApi": {
+                    "id": "1eGDGTOzdJsIEVkU",
+                    "name": "Bot Contas a Pagar"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 2
+                    },
+                    "conditions": [
+                        {
+                            "id": "d60ac52e-c971-4574-8517-db41bb1bfb47",
+                            "leftValue": "={{ $json.pago }}",
+                            "rightValue": "false",
+                            "operator": {
+                                "type": "boolean",
+                                "operation": "false",
+                                "singleValue": true
+                            }
+                        },
+                        {
+                            "id": "4128a2cf-5486-4a2c-9833-5a691abd7e84",
+                            "leftValue": "={{ $json.data_vencimento }}",
+                            "rightValue": "={{ new Date().toISOString().split('T')[0] }}",
+                            "operator": {
+                                "type": "string",
+                                "operation": "equals",
+                                "name": "filter.operator.equals"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.2,
+            "position": [
+                416,
+                16
+            ],
+            "id": "0bd2a9a1-fc26-4cd0-94e0-1025f65ee148",
+            "name": "A conta vence hoje e não foi paga?"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "c05db608-ddf7-4d98-bf13-965692bb9f77",
+                            "name": "descricao",
+                            "value": "={{ $json.descricao }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "dc00e96e-7304-419b-b451-204ac5ea956f",
+                            "name": "valor",
+                            "value": "={{ $json.valor }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                720,
+                -192
+            ],
+            "id": "870aa207-a615-4a85-af2a-eb6682cedd69",
+            "name": "Obtendo descrição e valor"
+        },
+        {
+            "parameters": {
+                "authentication": "webhook",
+                "content": "=Conta(s) para pagar hoje:\n-----------------------------------\n** {{ $json.descricao }} **\nValor: ** R$ {{ $json.valor }} **\n-----------------------------------",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.discord",
+            "typeVersion": 2,
+            "position": [
+                1024,
+                -192
+            ],
+            "id": "aed5a754-0987-47a4-97d4-7a69eae7c269",
+            "name": "Enviar contas a pagar no Discord",
+            "webhookId": "edd3a0c9-caf1-47df-afb1-4625bc4a25bc",
+            "credentials": {
+                "discordWebhookApi": {
+                    "id": "wpoqPUVgFuCDzkZY",
+                    "name": "Discord Webhook account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {}
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.scheduleTrigger",
+            "typeVersion": 1.2,
+            "position": [
+                -32,
+                16
+            ],
+            "id": "efae4643-8efc-4924-b02f-283c1652086a",
+            "name": "Programar disparo"
+        },
+        {
+            "parameters": {},
+            "type": "n8n-nodes-base.noOp",
+            "typeVersion": 1,
+            "position": [
+                704,
+                32
+            ],
+            "id": "79ef8aa0-9dd0-4d21-864f-343ec91c7746",
+            "name": "Encerra o fluxo"
+        }
+    ],
+    "connections": {
+        "Obter todas contas": {
+            "main": [
+                [
+                    {
+                        "node": "A conta vence hoje e não foi paga?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "A conta vence hoje e não foi paga?": {
+            "main": [
+                [
+                    {
+                        "node": "Obtendo descrição e valor",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Encerra o fluxo",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Obtendo descrição e valor": {
+            "main": [
+                [
+                    {
+                        "node": "Enviar contas a pagar no Discord",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Programar disparo": {
+            "main": [
+                [
+                    {
+                        "node": "Obter todas contas",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "pinData": {},
+    "versionId": "f09038ac-551d-410e-9420-bae2e30f9400",
+    "triggerCount": 0,
+    "shared": [
+        {
+            "updatedAt": "2025-11-10T18:55:02.083Z",
+            "createdAt": "2025-11-10T18:55:02.083Z",
+            "role": "workflow:owner",
+            "workflowId": "nZG9eE1vFZsbLHm6",
+            "projectId": "0izJ59WzpRxalrm2"
+        }
+    ],
+    "tags": []
+}
